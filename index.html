@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blogger Admin - Blogger Cookbook</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      background: #f9f9f9;
+      color: #333;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 300px;
+      background: linear-gradient(135deg, #4A2C8A 0%, #5a3c9a 100%);
+      color: white;
+      padding: 2rem 1.5rem;
+      min-height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+    }
+
+    .sidebar-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.85rem;
+      color: #D4A820;
+      margin-bottom: 2rem;
+      font-style: italic;
+    }
+
+    .sidebar-section {
+      margin-bottom: 2rem;
+    }
+
+    .sidebar-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #bbb;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.95rem;
+    }
+
+    .sidebar-nav a:hover,
+    .sidebar-nav a.active {
+      background: rgba(255, 215, 0, 0.2);
+      color: #FFD700;
+    }
+
+    /* MAIN */
+    .main {
+      margin-left: 300px;
+      flex: 1;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+
+    /* STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #4A2C8A;
+    }
+
+    /* TABLE */
+    .table-container {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .table-header {
+      padding: 1.5rem;
+      background: #f9f9f9;
+      border-bottom: 2px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .table-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 1rem 1.5rem;
+      text-align: left;
+      background: #f9f9f9;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #666;
+      border-bottom: 1px solid #eee;
+    }
+
+    tbody td {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #eee;
+      font-size: 0.95rem;
+    }
+
+    tbody tr:hover {
+      background: #f9f9f9;
+    }
+
+    .blogger-name {
+      font-weight: 700;
+      color: #333;
+    }
+
+    .blogger-email {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .stat-value {
+      font-weight: 700;
+      color: #4A2C8A;
+    }
+
+    .earnings {
+      color: #D4A820;
+      font-weight: 700;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status.active {
+      background: rgba(40, 167, 69, 0.1);
+      color: #28a745;
+    }
+
+    .status.pending {
+      background: rgba(255, 193, 7, 0.1);
+      color: #ffc107;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-small {
+      padding: 0.4rem 0.8rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.3s;
+    }
+
+    .btn-view {
+      background: #4A2C8A;
+      color: white;
+    }
+
+    .btn-view:hover {
+      opacity: 0.9;
+    }
+
+    .btn-approve {
+      background: #28a745;
+      color: white;
+    }
+
+    .btn-approve:hover {
+      opacity: 0.9;
+    }
+
+    .btn-reject {
+      background: #dc3545;
+      color: white;
+    }
+
+    .btn-reject:hover {
+      opacity: 0.9;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 250px;
+        padding: 1rem;
+      }
+
+      .main {
+        margin-left: 250px;
+        padding: 1rem;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      table {
+        font-size: 0.85rem;
+      }
+
+      thead th, tbody td {
+        padding: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">Blogger Admin</div>
+    <div class="sidebar-subtitle">Click Pick & Cook</div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Overview</div>
+      <div class="sidebar-nav">
+        <a onclick="showPage('dashboard')" class="nav-link active">📊 Dashboard</a>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Bloggers</div>
+      <div class="sidebar-nav">
+        <a onclick="showPage('all-bloggers')" class="nav-link">👥 All Bloggers</a>
+        <a onclick="showPage('pending')" class="nav-link">⏳ Pending Approval</a>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Analytics</div>
+      <div class="sidebar-nav">
+        <a onclick="showPage('earnings')" class="nav-link">💰 Top Earners</a>
+        <a onclick="showPage('recipes')" class="nav-link">📖 Top Recipes</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page active">
+      <h1>Dashboard</h1>
+      <p class="subtitle">Overview of all bloggers and platform metrics</p>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Total Bloggers</div>
+          <div class="stat-number" id="stat-bloggers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Creators</div>
+          <div class="stat-number" id="stat-active">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending Approval</div>
+          <div class="stat-number" id="stat-pending">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Earnings</div>
+          <div class="stat-number" style="color: #D4A820;" id="stat-earnings">$0</div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <div class="table-header">
+          <h2>Recent Bloggers</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Recipes</th>
+              <th>Cookbooks</th>
+              <th>Earnings</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recent-bloggers">
+            <tr>
+              <td colspan="8" style="text-align: center; color: #999; padding: 2rem;">No bloggers yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALL BLOGGERS PAGE -->
+    <div id="page-all-bloggers" class="page">
+      <h1>All Bloggers</h1>
+      <p class="subtitle">Complete list of all registered bloggers</p>
+
+      <div class="table-container">
+        <div class="table-header">
+          <h2>Bloggers</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Recipes</th>
+              <th>Cookbooks</th>
+              <th>Readers</th>
+              <th>Earnings</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="all-bloggers-table">
+            <tr>
+              <td colspan="9" style="text-align: center; color: #999; padding: 2rem;">No bloggers yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PENDING APPROVAL PAGE -->
+    <div id="page-pending" class="page">
+      <h1>Pending Approval</h1>
+      <p class="subtitle">Bloggers waiting for review</p>
+
+      <div class="table-container">
+        <div class="table-header">
+          <h2>Pending Bloggers</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Blog URL</th>
+              <th>Monthly Readers</th>
+              <th>Applied</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pending-table">
+            <tr>
+              <td colspan="6" style="text-align: center; color: #999; padding: 2rem;">No pending approvals</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TOP EARNERS PAGE -->
+    <div id="page-earnings" class="page">
+      <h1>Top Earners</h1>
+      <p class="subtitle">Highest earning bloggers this month</p>
+
+      <div class="table-container">
+        <div class="table-header">
+          <h2>Top Earners</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Subscribers</th>
+              <th>Monthly Earnings</th>
+              <th>Total Earnings</th>
+            </tr>
+          </thead>
+          <tbody id="earnings-table">
+            <tr>
+              <td colspan="6" style="text-align: center; color: #999; padding: 2rem;">No earnings data</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TOP RECIPES PAGE -->
+    <div id="page-recipes" class="page">
+      <h1>Top Recipes</h1>
+      <p class="subtitle">Most saved recipes across all bloggers</p>
+
+      <div class="table-container">
+        <div class="table-header">
+          <h2>Top Recipes</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Recipe Name</th>
+              <th>Blogger</th>
+              <th>Total Saves</th>
+              <th>Times Cooked</th>
+              <th>Blog Clicks</th>
+              <th>Revenue Generated</th>
+            </tr>
+          </thead>
+          <tbody id="recipes-table">
+            <tr>
+              <td colspan="6" style="text-align: center; color: #999; padding: 2rem;">No recipe data</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mock data
+    const bloggers = JSON.parse(localStorage.getItem('blogger_users') || '[]');
+    
+    function showPage(pageName) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + pageName).classList.add('active');
+      
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      updateStats();
+    }
+
+    function updateStats() {
+      const total = bloggers.length;
+      const active = bloggers.filter(b => b.status === 'active').length;
+      const pending = bloggers.filter(b => b.status === 'pending').length;
+      const earnings = bloggers.reduce((sum, b) => sum + (b.monthlyEarnings || 0), 0);
+
+      document.getElementById('stat-bloggers').textContent = total;
+      document.getElementById('stat-active').textContent = active;
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-earnings').textContent = '$' + earnings.toFixed(2);
+
+      renderTables();
+    }
+
+    function renderTables() {
+      renderRecentBloggers();
+      renderAllBloggers();
+      renderPendingBloggers();
+      renderEarnings();
+      renderRecipes();
+    }
+
+    function renderRecentBloggers() {
+      const tbody = document.getElementById('recent-bloggers');
+      if (bloggers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #999; padding: 2rem;">No bloggers yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = bloggers.slice(-5).reverse().map(b => `
+        <tr>
+          <td><div class="blogger-name">${b.name}</div><div class="blogger-email">${b.email}</div></td>
+          <td>${b.email}</td>
+          <td><span class="status ${b.status === 'active' ? 'active' : 'pending'}">${b.status}</span></td>
+          <td><span class="stat-value">${b.recipes?.length || 0}</span></td>
+          <td><span class="stat-value">${b.cookbooks?.length || 0}</span></td>
+          <td><span class="earnings">$${(b.monthlyEarnings || 0).toFixed(2)}</span></td>
+          <td>${new Date(b.createdAt).toLocaleDateString()}</td>
+          <td>
+            <div class="actions">
+              <a href="https://app.bloggercookbook.com" class="btn-small btn-view">View</a>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAllBloggers() {
+      const tbody = document.getElementById('all-bloggers-table');
+      if (bloggers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: #999; padding: 2rem;">No bloggers yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = bloggers.map(b => `
+        <tr>
+          <td><div class="blogger-name">${b.name}</div></td>
+          <td>${b.email}</td>
+          <td><span class="status ${b.status === 'active' ? 'active' : 'pending'}">${b.status}</span></td>
+          <td><span class="stat-value">${b.recipes?.length || 0}</span></td>
+          <td><span class="stat-value">${b.cookbooks?.length || 0}</span></td>
+          <td><span class="stat-value">${b.readers || 0}</span></td>
+          <td><span class="earnings">$${(b.monthlyEarnings || 0).toFixed(2)}</span></td>
+          <td>${new Date(b.createdAt).toLocaleDateString()}</td>
+          <td>
+            <div class="actions">
+              <button class="btn-small btn-view" onclick="alert('View blogger: ${b.name}')">View</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPendingBloggers() {
+      const tbody = document.getElementById('pending-table');
+      const pending = bloggers.filter(b => b.status === 'pending');
+      
+      if (pending.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999; padding: 2rem;">No pending approvals</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = pending.map(b => `
+        <tr>
+          <td><div class="blogger-name">${b.name}</div></td>
+          <td>${b.email}</td>
+          <td>${b.blogUrl || 'N/A'}</td>
+          <td><span class="stat-value">${b.monthlyReaders || 0}</span></td>
+          <td>${new Date(b.createdAt).toLocaleDateString()}</td>
+          <td>
+            <div class="actions">
+              <button class="btn-small btn-approve" onclick="approveBlogger('${b.email}')">Approve</button>
+              <button class="btn-small btn-reject" onclick="rejectBlogger('${b.email}')">Reject</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderEarnings() {
+      const tbody = document.getElementById('earnings-table');
+      const sorted = [...bloggers].sort((a, b) => (b.monthlyEarnings || 0) - (a.monthlyEarnings || 0)).slice(0, 10);
+      
+      if (sorted.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999; padding: 2rem;">No earnings data</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((b, i) => `
+        <tr>
+          <td><span class="stat-value">#${i + 1}</span></td>
+          <td><div class="blogger-name">${b.name}</div></td>
+          <td>${b.email}</td>
+          <td><span class="stat-value">${b.subscribers || 0}</span></td>
+          <td><span class="earnings">$${(b.monthlyEarnings || 0).toFixed(2)}</span></td>
+          <td><span class="earnings">$${(b.totalEarnings || 0).toFixed(2)}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRecipes() {
+      const tbody = document.getElementById('recipes-table');
+      // Mock recipe data
+      const mockRecipes = [
+        { name: 'Creamy Tuscan Garlic Chicken', blogger: 'Sarah K.', saves: 1284, cooks: 847, clicks: 342, revenue: 34.20 },
+        { name: 'One-Pan Lemon Herb Salmon', blogger: 'Maya T.', saves: 2100, cooks: 1400, clicks: 580, revenue: 58.00 },
+        { name: 'Brown Butter Chocolate Chip Cookies', blogger: 'Priya M.', saves: 3400, cooks: 2200, clicks: 890, revenue: 89.00 }
+      ];
+
+      tbody.innerHTML = mockRecipes.map(r => `
+        <tr>
+          <td><div class="blogger-name">${r.name}</div></td>
+          <td>${r.blogger}</td>
+          <td><span class="stat-value">${r.saves}</span></td>
+          <td><span class="stat-value">${r.cooks}</span></td>
+          <td><span class="stat-value">${r.clicks}</span></td>
+          <td><span class="earnings">$${r.revenue.toFixed(2)}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function approveBlogger(email) {
+      const blogger = bloggers.find(b => b.email === email);
+      if (blogger) {
+        blogger.status = 'active';
+        localStorage.setItem('blogger_users', JSON.stringify(bloggers));
+        updateStats();
+        alert('Blogger approved!');
+      }
+    }
+
+    function rejectBlogger(email) {
+      const index = bloggers.findIndex(b => b.email === email);
+      if (index > -1) {
+        bloggers.splice(index, 1);
+        localStorage.setItem('blogger_users', JSON.stringify(bloggers));
+        updateStats();
+        alert('Blogger rejected!');
+      }
+    }
+
+    // Initial load
+    updateStats();
+  </script>
+</body>
+</html>
